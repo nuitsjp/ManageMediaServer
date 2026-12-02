@@ -1,0 +1,10 @@
+[Unit]
+Description=Verify and install a stable Orca server release
+After=orca-server.service
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/libexec/orca-server update
+TimeoutStartSec=30min
+TimeoutStopSec=6min
+KillMode=mixed

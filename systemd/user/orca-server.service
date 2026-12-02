@@ -1,0 +1,16 @@
+[Unit]
+Description=Headless Orca server on Tailscale
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+EnvironmentFile=-%E/orca-server/environment
+ExecStart=%h/.local/libexec/orca-server serve
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=90
+KillMode=process
+
+[Install]
+WantedBy=default.target

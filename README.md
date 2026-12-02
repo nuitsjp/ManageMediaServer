@@ -48,6 +48,23 @@ CIから取得した配布物を手動配置する場合は、手動更新コマ
 | Tailscale | `100.x.x.x` または MagicDNS 名 | 家庭外からのアクセス経路 |
 | Discord 通知 | 設定ファイル: `config/env/notification.env` | 日次メンテナンス結果を 1 日 1 本に集約して通知 |
 
+### Orca（ヘッドレス）
+
+Orca は公式の Linux サーバー版を使い、`ubuntu` の systemd ユーザーサービスで動かします。TCP 6768 はホストの Tailscale IPv4 アドレスだけで待ち受けます。接続側の Orca を同じ tailnet に参加させ、サーバーで生成したアクセスリンクを Orca の Settings → Remote Orca Servers → Add Server に貼り付けます。スマートフォン向けには `pair --mobile` を使えます。アクセスリンクは接続する本人だけが扱ってください。[公式の接続手順](https://orca.dev/docs/remote-servers)
+
+```bash
+~/.local/libexec/orca-server pair
+~/.local/libexec/orca-server health
+systemctl --user status orca-server.service orca-server-update.timer
+journalctl --user -u orca-server-update.service -n 50
+```
+
+初回導入は、Tailscale に接続済みで systemd ユーザーの linger が有効なアカウントから `scripts/ops/orca-server.sh install` を実行します。公式の正式版を `~/.local/share/orca-server/releases/` に配置し、更新先は `current` リンクで選びます。接続設定・ペアリング情報などは同じディレクトリの `profile/` に保存します。Codex の CLI ディレクトリを変更した場合は、`~/.config/orca-server/environment` の `ORCA_SERVER_AGENT_BIN_DIR` を変更してサービスを再起動します。
+
+毎日 06:00（日本時間）とホスト起動後に更新を確認します。GitHub の正式リリースで公開された SHA-256 と公式チェックサム一覧を照合してから、実行中の版を切り替えます。切り替え直前のプロファイルを退避し、新版の起動確認に失敗した場合は旧版とプロファイルを復元します。独立したターミナルデーモンの稼働データは復元対象から除外します。切り替え中は Orca クライアントとの接続が一時的に切れます。
+
+手動で更新を確認するには `systemctl --user start orca-server-update.service` を使います。起動に失敗した版は次回以降の自動更新でスキップします。原因を解消して同じ版を再試行する場合は `~/.local/libexec/orca-server update vX.Y.Z` を使います。
+
 ## 日常的な利用方法
 
 ### Immich
