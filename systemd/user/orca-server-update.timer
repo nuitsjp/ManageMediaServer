@@ -1,0 +1,11 @@
+[Unit]
+Description=Check daily for a stable Orca server release
+
+[Timer]
+OnCalendar=*-*-* 06:00:00 Asia/Tokyo
+OnBootSec=3min
+Persistent=true
+Unit=orca-server-update.service
+
+[Install]
+WantedBy=timers.target
